@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WVSU Student Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #f0faf3;
+  --bg2: #e4f5ea;
+  --card-bg: rgba(255,255,255,0.75);
+  --border: rgba(120,200,140,0.25);
+  --accent1: #5bbf7a;
+  --accent2: #3da860;
+  --accent3: #a8e6bc;
+  --accent-soft: #c8f0d4;
+  --text: #1a3325;
+  --muted: rgba(40,90,60,0.45);
+  --success: #3da860;
+  --error: #e07070;
+  --input-bg: rgba(255,255,255,0.8);
+  --input-border: rgba(120,200,140,0.35);
+  --input-focus: rgba(91,191,122,0.3);
+  --shadow: rgba(60,160,90,0.12);
+}
+
+body {
+  font-family: 'Sora', sans-serif;
+  min-height: 100vh;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  color: var(--text);
+}
+
+/* Animated background */
+.bg-orbs {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  animation: floatOrb linear infinite;
+}
+
+.orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, #b2edca, transparent); opacity: 0.7; top: -150px; left: -100px; animation-duration: 20s; }
+.orb-2 { width: 400px; height: 400px; background: radial-gradient(circle, #d4f5df, transparent); opacity: 0.6; bottom: -100px; right: -50px; animation-duration: 15s; animation-direction: reverse; }
+.orb-3 { width: 300px; height: 300px; background: radial-gradient(circle, #a8e6bc, transparent); opacity: 0.5; top: 40%; left: 60%; animation-duration: 25s; }
+
+@keyframes floatOrb {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(40px, -30px) scale(1.05); }
+  66% { transform: translate(-20px, 20px) scale(0.95); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+/* Leaf/petal scatter */
+.petals { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.petal {
+  position: absolute;
+  border-radius: 60% 40% 60% 40% / 50% 60% 40% 50%;
+  opacity: 0.12;
+  animation: driftPetal linear infinite;
+}
+@keyframes driftPetal {
+  0% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-18px) rotate(180deg); }
+  100% { transform: translateY(0) rotate(360deg); }
+}
+
+/* Dot grid */
+.dot-grid {
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(91,191,122,0.18) 1px, transparent 1px);
+  background-size: 36px 36px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Main wrapper */
+.wrapper {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 520px;
+  padding: 20px;
+  animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Card */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: 48px 44px;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,0.6),
+    0 24px 64px var(--shadow),
+    0 4px 16px rgba(91,191,122,0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #7de0a0, #b8f5cc, #7de0a0, transparent);
+  z-index: 1;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  bottom: -60px; right: -60px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(91,191,122,0.08), transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* School badge */
+.school-badge {
+  display: block;
+  text-align: center;
+  margin: 0 auto 20px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: var(--accent2);
+}
+
+.school-badge .dot {
+  font-size: 25px;
+  width: 6px; height: 6px;
+  background: var(--accent1);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+  box-shadow: 0 0 8px var(--accent1);
+}
+
+.school-badge .dot2 {
+  font-size: 20px;
+  width: 6px; height: 6px;
+  background: var(--accent1);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+  box-shadow: 0 0 8px var(--accent1);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.65); }
+}
+
+/* Header */
+.card-title {
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.15;
+  background: linear-gradient(135deg, #1a3325 0%, #3da860 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 5px;
+}
+
+.card-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  letter-spacing: 0.3px;
+  margin-bottom: 26px;
+}
+
+/* Attempt dots */
+.attempt-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.attempt-label {
+  font-size: 10.5px;
+  color: var(--muted);
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 0.5px;
+}
+
+.attempt-dots { display: flex; gap: 5px; }
+
+.dot-attempt {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(91,191,122,0.15);
+  border: 1px solid rgba(91,191,122,0.25);
+  transition: all 0.3s ease;
+}
+
+.dot-attempt.active {
+  background: var(--accent1);
+  box-shadow: 0 0 8px rgba(91,191,122,0.5);
+  border-color: var(--accent1);
+}
+
+.dot-attempt.warn {
+  background: #f0b84a;
+  box-shadow: 0 0 8px rgba(240,184,74,0.5);
+  border-color: #f0b84a;
+}
+
+.dot-attempt.danger {
+  background: var(--error);
+  box-shadow: 0 0 8px rgba(224,112,112,0.5);
+  border-color: var(--error);
+}
+
+/* Form */
+.field { margin-bottom: 14px; }
+
+.field-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 7px;
+  display: block;
+  font-family: 'Space Mono', monospace;
+}
+
+.field-wrap { position: relative; }
+
+.field-wrap input {
+  width: 100%;
+  padding: 13px 46px 13px 16px;
+  background: var(--input-bg);
+  border: 1.5px solid var(--input-border);
+  border-radius: 13px;
+  font-size: 14px;
+  color: var(--text);
+  font-family: 'Sora', sans-serif;
+  outline: none;
+  transition: all 0.25s ease;
+  letter-spacing: 0.3px;
+  box-shadow: 0 2px 8px rgba(91,191,122,0.05);
+}
+
+.field-wrap input::placeholder { color: rgba(40,90,60,0.3); }
+
+.field-wrap input:focus {
+  border-color: rgba(91,191,122,0.7);
+  background: rgba(255,255,255,0.95);
+  box-shadow: 0 0 0 3px rgba(91,191,122,0.15), 0 2px 12px rgba(91,191,122,0.1);
+}
+
+.field-icon {
+  position: absolute;
+  right: 0; top: 0;
+  width: 46px; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  color: rgba(40,90,60,0.35);
+  font-size: 18px;
+  transition: color 0.2s;
+}
+
+.field-icon:hover { color: var(--accent2); }
+.field-icon svg { width: 18px; height: 18px; }
+
+/* Sign in button */
+.signin-btn {
+  width: 100%;
+  padding: 14px;
+  margin-top: 6px;
+  border: none;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #5bbf7a, #3da860);
+  color: #fff;
+  font-family: 'Sora', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s ease;
+  letter-spacing: 0.4px;
+  box-shadow: 0 6px 24px rgba(61,168,96,0.3), 0 0 0 1px rgba(255,255,255,0.15);
+}
+
+.signin-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.signin-btn:hover::before { opacity: 1; }
+.signin-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(61,168,96,0.38); }
+.signin-btn:active { transform: translateY(0) scale(0.99); }
+
+.btn-shine {
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+  transform: skewX(-20deg);
+  animation: shine 3s ease-in-out infinite;
+}
+
+@keyframes shine {
+  0% { left: -100%; }
+  50%, 100% { left: 160%; }
+}
+
+/* Message */
+.msg {
+  min-height: 20px;
+  font-size: 12px;
+  text-align: center;
+  margin-top: 12px;
+}
+
+/* Hint */
+.hint {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 11px;
+  color: rgba(40,90,60,0.28);
+  font-family: 'Space Mono', monospace;
+}
+
+/* Sign up link */
+.signup-link {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.signup-link a {
+  color: var(--accent1);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.signup-link a:hover {
+  color: var(--accent2);
+  text-decoration: underline;
+}
+
+/* Lock badge */
+.lock-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(224,112,112,0.1);
+  border: 1px solid rgba(224,112,112,0.25);
+  border-radius: 8px;
+  color: var(--error);
+  font-size: 12px;
+  padding: 6px 12px;
+}
+
+/* ===== SUCCESS SCREEN ===== */
+.success-screen {
+  display: none;
+  animation: fadeScaleIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fadeScaleIn {
+  from { opacity: 0; transform: scale(0.93); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.grad-cap {
+  width: 82px; height: 82px;
+  margin: 0 auto 20px;
+  background: linear-gradient(135deg, rgba(91,191,122,0.18), rgba(168,230,188,0.28));
+  border: 1.5px solid rgba(91,191,122,0.3);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px;
+  box-shadow: 0 0 40px rgba(91,191,122,0.2), 0 0 0 8px rgba(91,191,122,0.06);
+  animation: capFloat 3s ease-in-out infinite;
+}
+
+@keyframes capFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.success-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(61,168,96,0.12);
+  border: 1px solid rgba(61,168,96,0.3);
+  border-radius: 100px;
+  padding: 5px 14px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--success);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  font-family: 'Space Mono', monospace;
+}
+
+.success-badge svg { width: 12px; height: 12px; }
+
+.welcome-text {
+  font-size: 26px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #1a3325, #3da860);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 6px;
+}
+
+.welcome-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 24px;
+}
+
+/* Info card */
+.info-card {
+  background: rgba(91,191,122,0.06);
+  border: 1px solid rgba(91,191,122,0.18);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 18px;
+  border-bottom: 1px solid rgba(91,191,122,0.1);
+  transition: background 0.2s;
+}
+
+.info-row:last-child { border-bottom: none; }
+.info-row:hover { background: rgba(91,191,122,0.06); }
+
+.info-key {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: 'Space Mono', monospace;
+}
+
+.info-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.2px;
+}
+
+/* Logout button */
+.logout-btn {
+  width: 100%;
+  padding: 13px;
+  background: rgba(224,112,112,0.07);
+  border: 1px solid rgba(224,112,112,0.2);
+  border-radius: 13px;
+  color: var(--error);
+  font-family: 'Sora', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.logout-btn:hover {
+  background: rgba(224,112,112,0.13);
+  border-color: rgba(224,112,112,0.35);
+  transform: translateY(-1px);
+}
+
+.logout-btn svg { width: 16px; height: 16px; }
+
+/* Confetti */
+.confetti-wrap {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -10px;
+  animation: confettiFall linear forwards;
+}
+
+@keyframes confettiFall {
+  to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+<div class="dot-grid"></div>
+<div class="petals" id="petals"></div>
+<div class="confetti-wrap" id="confetti"></div>
+
+<div class="wrapper">
+  <div class="card">
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen">
+      <div class="school-badge">
+        <span class="dot"></span>
+        WVSU- Janiuay Campus
+        </div>
+
+      <div class="card-title">Student Login Portal</div>
+      <br>
+      <div class="card-sub">CIT 238 — Mobile Application Development</div>
+
+      <div class="attempt-row">
+        <span class="attempt-label">ATTEMPTS</span>
+        <div class="attempt-dots">
+          <div class="dot-attempt" id="d0"></div>
+          <div class="dot-attempt" id="d1"></div>
+          <div class="dot-attempt" id="d2"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">First Name</label>
+        <div class="field-wrap">
+          <input type="text" id="firstname" placeholder="Enter your first name" autocomplete="off">
+          <span class="field-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Password</label>
+        <div class="field-wrap">
+          <input type="password" id="password" placeholder="Enter your password">
+          <span class="field-icon" onclick="togglePwd()">
+            <svg id="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <button class="signin-btn" onclick="doLogin()">
+        <span class="btn-shine"></span>
+        Sign In
+      </button>
+
+      <div class="msg" id="msg"></div>
+      <div class="hint">Hint: use your first name and password</div>
+      <div class="signup-link">Don't have an account? <a href="#" onclick="showSignup(); return false;">Sign up</a></div>
+    </div>
+
+    <!-- SIGN UP SCREEN -->
+    <div id="signup-screen" style="display:none;">
+      <div class="card-title">Create Account</div>
+      <div class="card-sub">Enter School ID, first name, last name, and password</div>
+
+      <div class="field">
+        <label class="field-label">School ID</label>
+        <div class="field-wrap">
+          <input type="text" id="signup-school-id" placeholder="Enter your school ID" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">First Name</label>
+        <div class="field-wrap">
+          <input type="text" id="signup-first-name" placeholder="Enter your first name" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Last Name</label>
+        <div class="field-wrap">
+          <input type="text" id="signup-last-name" placeholder="Enter your last name" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Password</label>
+        <div class="field-wrap">
+          <input type="password" id="signup-password" placeholder="Create a password">
+          <span class="field-icon" onclick="togglePwd('signup-password', 'signup-eye-icon')">
+            <svg id="signup-eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <button class="signin-btn" onclick="doSignup()">
+        <span class="btn-shine"></span>
+        Sign Up
+      </button>
+
+      <div class="msg" id="signup-msg"></div>
+      <div class="hint">School ID and password will be stored locally.</div>
+      <div class="signup-link">Already have an account? <a href="#" onclick="showLogin(); return false;">Sign in</a></div>
+    </div>
+
+    <!-- SUCCESS SCREEN -->
+    <div class="success-screen" id="success-screen">
+      <div style="text-align:center">
+        <div class="grad-cap">📚</div>
+        <div class="success-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          Login Successful
+        </div>
+        <div class="welcome-text" id="welcome-name">Welcome!</div>
+        <div class="welcome-sub">You are now logged in to<br><strong style="color:rgba(40,90,60,0.65)">CIT 238 — Mobile Application Development</strong></div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-row">
+          <span class="info-key">Course</span>
+          <span class="info-val">CIT 238</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">Semester</span>
+          <span class="info-val">2nd Sem SY 2025–2026</span>
+        </div>
+        <div class="info-row">
+          <span class="info-key">School</span>
+          <span class="info-val">WVSU Janiuay Campus</span>
+        </div>
+      </div>
+
+      <button class="logout-btn" onclick="doLogout()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Log Out
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Floating petals
+const petalsEl = document.getElementById('petals');
+const petalColors = ['#a8e6bc','#7de0a0','#c8f0d4','#b2edca','#5bbf7a'];
+for (let i = 0; i < 12; i++) {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  const size = 20 + Math.random() * 40;
+  p.style.cssText = `
+    width:${size}px; height:${size}px;
+    background:${petalColors[Math.floor(Math.random()*petalColors.length)]};
+    top:${Math.random()*100}%; left:${Math.random()*100}%;
+    animation-duration:${5+Math.random()*8}s;
+    animation-delay:${Math.random()*5}s;
+  `;
+  petalsEl.appendChild(p);
+}
+
+const STORAGE_KEY = 'wvsu-login-users';
+const defaultUsers = {
+  "charmaine": { pass: "2005", name: "Charmaine" },
+  "admin":     { pass: "1234", name: "Admin" },
+  "student1":  { pass: "2023", name: "Student 1" },
+  "student2":  { pass: "2222", name: "Student 2" }
+};
+const users = loadUsers();
+const attemptsByUser = {};
+const lockedUsers = {};
+
+function loadUsers() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      return { ...defaultUsers, ...JSON.parse(raw) };
+    }
+  } catch (error) {
+    console.warn('Failed to load users', error);
+  }
+  return { ...defaultUsers };
+}
+
+function saveUsers() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(users));
+  } catch (error) {
+    console.warn('Failed to save users', error);
+  }
+}
+
+function updateDots(count = 0) {
+  const colors = ['active','warn','danger'];
+  for (let i = 0; i < 3; i++) {
+    const d = document.getElementById('d' + i);
+    d.className = 'dot-attempt';
+    if (i < count) d.classList.add(count >= 3 ? 'danger' : colors[i]);
+  }
+}
+
+function doLogin() {
+  const firstname = document.getElementById('firstname').value.trim().toLowerCase();
+  const p = document.getElementById('password').value;
+  const currentAttempts = attemptsByUser[firstname] || 0;
+
+  if (!firstname || !p) {
+    setMsg('<span style="color:#e07070;font-size:12px">Enter both first name and password.</span>');
+    return;
+  }
+
+  if (lockedUsers[firstname]) {
+    setMsg('<span class="lock-msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Account locked</span>');
+    updateDots(currentAttempts);
+    return;
+  }
+
+  if (users[firstname] && users[firstname].pass === p) {
+    attemptsByUser[firstname] = 0;
+    updateDots(0);
+    document.getElementById('msg').innerHTML = '';
+    showSuccess(users[firstname].name);
+  } else {
+    const nextAttempts = currentAttempts + 1;
+    attemptsByUser[firstname] = nextAttempts;
+    updateDots(nextAttempts);
+    if (nextAttempts >= 3) {
+      lockedUsers[firstname] = true;
+      setMsg('<span class="lock-msg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:13px;height:13px"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Account locked — too many attempts</span>');
+    } else {
+      const left = 3 - nextAttempts;
+      setMsg(`<span style="color:#e07070;font-size:12px">Incorrect credentials — ${left} attempt${left===1?'':'s'} left</span>`);
+    }
+    shakeCard();
+  }
+}
+
+function doSignup() {
+  const id = document.getElementById('signup-school-id').value.trim().toLowerCase();
+  const first = document.getElementById('signup-first-name').value.trim();
+  const last = document.getElementById('signup-last-name').value.trim();
+  const p = document.getElementById('signup-password').value;
+
+  if (!id || !first || !last || !p) {
+    setSignupMsg('<span style="color:#e07070;font-size:12px">Please complete all signup fields.</span>');
+    return;
+  }
+
+  if (users[first.toLowerCase()]) {
+    setSignupMsg('<span style="color:#e07070;font-size:12px">First name already registered.</span>');
+    return;
+  }
+
+  users[first.toLowerCase()] = { pass: p, name: `${first} ${last}`, schoolId: id };
+  saveUsers();
+  setSignupMsg('<span style="color:#3da860;font-size:12px">Account created. You can sign in now.</span>');
+  showLogin();
+  setMsg('<span style="color:#3da860;font-size:12px">Account created. Sign in with your first name.</span>');
+}
+
+function showSignup() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('success-screen').style.display = 'none';
+  document.getElementById('signup-screen').style.display = 'block';
+  document.getElementById('msg').innerHTML = '';
+  setSignupMsg('');
+}
+
+function showLogin() {
+  document.getElementById('signup-screen').style.display = 'none';
+  document.getElementById('success-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'block';
+  document.getElementById('signup-msg').innerHTML = '';
+}
+
+function setMsg(html) { document.getElementById('msg').innerHTML = html; }
+
+function setSignupMsg(html) { document.getElementById('signup-msg').innerHTML = html; }
+
+function shakeCard() {
+  const card = document.querySelector('.card');
+  card.style.animation = 'shake 0.4s ease';
+  card.addEventListener('animationend', () => { card.style.animation = ''; }, { once: true });
+}
+
+function showSuccess(name) {
+  document.getElementById('welcome-name').textContent = `Welcome, ${name}! 🎉`;
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('success-screen').style.display = 'block';
+  launchConfetti();
+}
+
+function doLogout() {
+  document.getElementById('success-screen').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'block';
+  document.getElementById('firstname').value = '';
+  document.getElementById('password').value = '';
+  document.getElementById('msg').innerHTML = '';
+  updateDots(0);
+}
+
+function togglePwd(inputId = 'password', iconId = 'eye-icon') {
+  const inp = document.getElementById(inputId);
+  const ico = document.getElementById(iconId);
+  if (!inp || !ico) return;
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    ico.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  } else {
+    inp.type = 'password';
+    ico.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  }
+}
+
+function launchConfetti() {
+  const colors = ['#5bbf7a','#a8e6bc','#3da860','#c8f0d4','#f0b84a','#f4a0c0','#7de0a0'];
+  const wrap = document.getElementById('confetti');
+  wrap.innerHTML = '';
+  for (let i = 0; i < 70; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    const size = 5 + Math.random() * 7;
+    p.style.cssText = `
+      left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      border-radius:${Math.random()>0.5?'50%':'3px'};
+      width:${size}px; height:${size}px;
+      animation-duration:${1.5+Math.random()*2}s;
+      animation-delay:${Math.random()*0.6}s;
+    `;
+    wrap.appendChild(p);
+    setTimeout(() => p.remove(), 3500);
+  }
+}
+
+// Inject shake keyframe
+const st = document.createElement('style');
+st.textContent = '@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}';
+document.head.appendChild(st);
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (document.getElementById('signup-screen').style.display !== 'none') {
+    doSignup();
+  } else if (document.getElementById('login-screen').style.display !== 'none') {
+    doLogin();
+  }
+});
+</script>
+</body>
+</html>
